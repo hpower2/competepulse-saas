@@ -1,0 +1,23 @@
+services:
+  competepulse:
+    build: .
+    container_name: competepulse
+    restart: unless-stopped
+    ports:
+      - "${COMPETEPULSE_PORT:-8090}:8090"
+    environment:
+      COMPETEPULSE_HOST: "0.0.0.0"
+      COMPETEPULSE_PORT: "8090"
+      COMPETEPULSE_DB: "/app/data/competepulse.db"
+      COMPETEPULSE_POLL_SECONDS: "${COMPETEPULSE_POLL_SECONDS:-30}"
+      COMPETEPULSE_BASE_URL: "${COMPETEPULSE_BASE_URL:-http://localhost:8090}"
+      POLAR_ORGANIZATION_ID: "${POLAR_ORGANIZATION_ID:-}"
+      POLAR_STARTER_CHECKOUT_URL: "${POLAR_STARTER_CHECKOUT_URL:-https://polar.sh/competepulse/starter}"
+      POLAR_GROWTH_CHECKOUT_URL: "${POLAR_GROWTH_CHECKOUT_URL:-https://polar.sh/competepulse/growth}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+    volumes:
+      - competepulse_data:/app/data
+
+volumes:
+  competepulse_data:

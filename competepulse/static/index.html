@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompetePulse — B2B Competitor Pricing & Changelog Intelligence</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #111827;
+      --surface-2: #161f33;
+      --border: #233048;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --high: #ef4444;
+      --high-bg: rgba(239, 68, 68, 0.14);
+      --med: #f59e0b;
+      --med-bg: rgba(245, 158, 11, 0.14);
+      --low: #3b82f6;
+      --low-bg: rgba(59, 130, 246, 0.14);
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+    }
+    .brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+    .nav button:hover { background: var(--surface-2); color: var(--text); }
+    .nav button.active { background: rgba(99, 102, 241, 0.18); color: #c7d2fe; font-weight: 600; }
+    .plan-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-size: 12px;
+    }
+    .plan-box .plan-name { font-weight: 700; color: #c7d2fe; text-transform: uppercase; letter-spacing: 0.05em; }
+    .plan-box .plan-meta { color: var(--muted); margin-top: 4px; }
+
+    /* Main */
+    .main { flex: 1; padding: 26px 32px; max-width: 1360px; width: 100%; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .topbar p { color: var(--muted); font-size: 13px; }
+
+    /* KPI Grid */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .kpi .value.high { color: var(--high); }
+    .kpi .value.med { color: var(--med); }
+    .kpi .value.ok { color: var(--ok); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-header h3 { font-size: 15px; font-weight: 600; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.secondary:hover { border-color: var(--accent); }
+    .btn.danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn.danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px; border-bottom: 1px solid rgba(35, 48, 72, 0.55); vertical-align: middle; }
+    tr:hover td { background: rgba(255, 255, 255, 0.015); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .badge.HIGH { background: var(--high-bg); color: #fca5a5; }
+    .badge.MEDIUM { background: var(--med-bg); color: #fcd34d; }
+    .badge.LOW { background: var(--low-bg); color: #93c5fd; }
+    .badge.ok { background: var(--ok-bg); color: #6ee7b7; }
+    .badge.muted { background: var(--surface-2); color: var(--muted); }
+    .badge.tag { background: rgba(99, 102, 241, 0.18); color: #c7d2fe; }
+
+    /* Filter pills */
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Diff Viewer */
+    .diff-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .diff-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bullets { margin: 8px 0 12px 18px; font-size: 13px; color: #e2e8f0; }
+    .bullets li { margin-bottom: 4px; }
+    .ai-brief {
+      background: rgba(99, 102, 241, 0.12);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    pre.unified {
+      background: #060910;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .u-add { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); display: block; }
+    .u-del { color: #fca5a5; background: rgba(239, 68, 68, 0.12); display: block; }
+    .u-hunk { color: #93c5fd; display: block; }
+
+    .sbs-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; background: #060910; border: 1px solid var(--border); }
+    .sbs-table td { padding: 4px 8px; border-bottom: 1px solid #141c2c; vertical-align: top; word-break: break-word; }
+    .sbs-num { width: 38px; color: #64748b; text-align: right; user-select: none; }
+    .sbs-del { background: rgba(239, 68, 68, 0.13); color: #fecaca; }
+    .sbs-add { background: rgba(16, 185, 129, 0.13); color: #a7f3d0; }
+    .sbs-skip { color: #64748b; text-align: center; font-style: italic; }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .price-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.4); }
+    .price-card h4 { font-size: 17px; margin-bottom: 6px; }
+    .price-amount { font-size: 30px; font-weight: 800; margin-bottom: 12px; }
+    .price-amount span { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .price-card ul { list-style: none; margin-bottom: 16px; font-size: 13px; color: #cbd5e1; }
+    .price-card ul li { padding: 4px 0; }
+    .price-card ul li::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+      max-width: 420px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .empty { color: var(--muted); font-size: 13px; padding: 18px 0; text-align: center; }
+    a { color: #818cf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .main { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">CP</div>
+      <div>
+        <h1>CompetePulse</h1>
+        <small>Competitor Intelligence</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="active" data-view="monitors" onclick="switchView('monitors', this)">
+        <span>Monitors</span><span id="nav-mon-count" class="badge muted">0</span>
+      </button>
+      <button data-view="diffs" onclick="switchView('diffs', this)">
+        <span>Changes &amp; Diffs</span><span id="nav-diff-count" class="badge HIGH">0</span>
+      </button>
+      <button data-view="prices" onclick="switchView('prices', this)">
+        <span>Price History</span>
+      </button>
+      <button data-view="webhooks" onclick="switchView('webhooks', this)">
+        <span>Alerts &amp; Webhooks</span>
+      </button>
+      <button data-view="digest" onclick="switchView('digest', this)">
+        <span>Executive Digest</span>
+      </button>
+      <button data-view="billing" onclick="switchView('billing', this)">
+        <span>Pricing &amp; License</span>
+      </button>
+    </nav>
+    <div class="plan-box">
+      <div class="plan-name" id="sidebar-plan">FREE PLAN</div>
+      <div class="plan-meta" id="sidebar-quota">0 / 3 monitors used</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="page-title">Competitor Monitors</h2>
+        <p id="page-subtitle">Track pricing pages, changelogs, feature matrices, and terms automatically.</p>
+      </div>
+      <button class="btn secondary" onclick="refreshAll()">↻ Refresh</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label">Active Monitors</div><div class="value ok" id="kpi-active">0</div></div>
+      <div class="kpi"><div class="label">High Severity (Pricing)</div><div class="value high" id="kpi-high">0</div></div>
+      <div class="kpi"><div class="label">Medium (Features)</div><div class="value med" id="kpi-med">0</div></div>
+      <div class="kpi"><div class="label">Snapshots Stored</div><div class="value" id="kpi-snaps">0</div></div>
+    </div>
+
+    <!-- MONITORS VIEW -->
+    <section id="view-monitors" class="view active">
+      <div class="card">
+        <div class="card-header"><h3>Add Watched URL</h3></div>
+        <form id="add-monitor-form" class="form-grid" onsubmit="createMonitor(event)">
+          <label class="field">Competitor
+            <input name="competitor_name" required placeholder="e.g. Stripe, Linear, Vercel" />
+          </label>
+          <label class="field">Page Label
+            <input name="label" required placeholder="e.g. Pricing Page, Changelog" />
+          </label>
+          <label class="field">URL (HTTPS)
+            <input name="url" type="url" required placeholder="https://competitor.com/pricing" />
+          </label>
+          <label class="field">Tag
+            <select name="tag">
+              <option value="pricing">pricing</option>
+              <option value="changelog">changelog</option>
+              <option value="features">features</option>
+              <option value="terms">terms</option>
+            </select>
+          </label>
+          <label class="field">Interval
+            <select name="interval_name">
+              <option value="daily">daily</option>
+              <option value="hourly">hourly (Starter+)</option>
+            </select>
+          </label>
+          <button type="submit" class="btn">+ Add Monitor</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Watched Pages</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Competitor / Page</th>
+                <th>Tag</th>
+                <th>Schedule</th>
+                <th>Detected Prices</th>
+                <th>Last Check</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="monitors-tbody">
+              <tr><td colspan="6" class="empty">Loading monitors...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIFFS VIEW -->
+    <section id="view-diffs" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div class="pills" id="severity-pills">
+            <button class="pill active" onclick="filterDiffs('', this)">ALL</button>
+            <button class="pill" onclick="filterDiffs('HIGH', this)">HIGH (Pricing)</button>
+            <button class="pill" onclick="filterDiffs('MEDIUM', this)">MEDIUM (Features)</button>
+            <button class="pill" onclick="filterDiffs('LOW', this)">LOW (Copy)</button>
+          </div>
+          <div class="pills">
+            <button class="pill active" id="mode-sbs" onclick="setDiffMode('sbs')">Side-by-Side</button>
+            <button class="pill" id="mode-uni" onclick="setDiffMode('unified')">Unified</button>
+          </div>
+        </div>
+        <div id="diffs-container"><div class="empty">No diffs recorded yet.</div></div>
+      </div>
+    </section>
+
+    <!-- PRICE HISTORY VIEW -->
+    <section id="view-prices" class="view">
+      <div class="card">
+        <div class="card-header"><h3>Extracted Price-Point History</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Captured At</th>
+                <th>Competitor</th>
+                <th>Detected Tiers</th>
+                <th>Extracted Price Points</th>
+              </tr>
+            </thead>
+            <tbody id="prices-tbody">
+              <tr><td colspan="4" class="empty">No snapshots captured yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEBHOOKS VIEW -->
+    <section id="view-webhooks" class="view">
+      <div class="card">
+        <div class="card-header"><h3>Configure Alert Channel</h3></div>
+        <form id="add-webhook-form" class="form-grid" onsubmit="createWebhook(event)">
+          <label class="field">Name
+            <input name="name" required placeholder="e.g. #competitive-intel" />
+          </label>
+          <label class="field">Channel
+            <select name="channel" onchange="toggleTelegramField(this.value)">
+              <option value="slack">Slack Webhook</option>
+              <option value="discord">Discord Webhook</option>
+              <option value="telegram">Telegram Bot API</option>
+              <option value="json">Generic JSON Webhook</option>
+            </select>
+          </label>
+          <label class="field">Webhook URL
+            <input name="url" type="url" required placeholder="https://hooks.slack.com/services/..." />
+          </label>
+          <label class="field" id="tg-chat-wrap" style="display:none;">Telegram Chat ID
+            <input name="telegram_chat_id" placeholder="-1001234567890" />
+          </label>
+          <label class="field">Min Severity
+            <select name="min_severity">
+              <option value="HIGH">HIGH only</option>
+              <option value="MEDIUM" selected>MEDIUM &amp; HIGH</option>
+              <option value="LOW">ALL (LOW+)</option>
+            </select>
+          </label>
+          <button type="submit" class="btn">+ Add Alert</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Active Webhooks</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Channel</th><th>Min Severity</th><th>URL</th><th>Actions</th></tr></thead>
+            <tbody id="webhooks-tbody"><tr><td colspan="5" class="empty">No webhooks configured.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>Recent Alert Deliveries</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Channel</th><th>Diff #</th><th>Status</th><th>HTTP / Details</th></tr></thead>
+            <tbody id="deliveries-tbody"><tr><td colspan="5" class="empty">No deliveries yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIGEST VIEW -->
+    <section id="view-digest" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3>Weekly Executive Digest</h3>
+          <div class="actions">
+            <button class="btn secondary sm" onclick="copyDigest()">Copy Markdown</button>
+            <button class="btn sm" onclick="downloadDigest()">Download .md</button>
+          </div>
+        </div>
+        <pre class="unified" id="digest-md" style="white-space:pre-wrap;">Loading digest...</pre>
+      </div>
+    </section>
+
+    <!-- BILLING VIEW -->
+    <section id="view-billing" class="view">
+      <div class="card">
+        <div class="card-header"><h3>Activate Polar.sh License Key</h3></div>
+        <form class="form-grid" onsubmit="activateLicense(event)">
+          <label class="field" style="grid-column: span 2;">License Key
+            <input name="license_key" required placeholder="Enter Polar.sh key (or CP-STARTER-DEMO1 / CP-GROWTH-DEMO1)" />
+          </label>
+          <button type="submit" class="btn">Activate License</button>
+        </form>
+        <p id="license-status-line" style="margin-top:10px; font-size:13px; color:var(--muted);"></p>
+      </div>
+
+      <div class="pricing-grid" id="pricing-grid"></div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    let state = {
+      monitors: [],
+      diffs: [],
+      prices: [],
+      webhooks: [],
+      deliveries: [],
+      digest: null,
+      license: null,
+      severityFilter: '',
+      diffMode: 'sbs'
+    };
+
+    const TITLES = {
+      monitors: ['Competitor Monitors', 'Track pricing pages, changelogs, feature matrices, and terms automatically.'],
+      diffs: ['Changes & Structural Diffs', 'Review severity-classified changes with side-by-side and unified diffs.'],
+      prices: ['Price-Point History', 'Audit every extracted price point and plan tier across snapshots.'],
+      webhooks: ['Alerts & Webhooks', 'Dispatch instant HIGH/MEDIUM alerts to Slack, Discord, Telegram, or custom JSON endpoints.'],
+      digest: ['Executive Digest', 'Shareable Markdown & JSON summary of recent competitor moves.'],
+      billing: ['Pricing & Polar.sh License', 'Unlock hourly checks, 25+ monitors, and AI executive summaries.']
+    };
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isError ? 'var(--high)' : 'var(--ok)';
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = { raw: text }; }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('page-title').textContent = TITLES[name][0];
+      document.getElementById('page-subtitle').textContent = TITLES[name][1];
+    }
+
+    async function refreshAll() {
+      try {
+        const [statsRes, monRes, diffRes, priceRes, whRes, delRes, digRes] = await Promise.all([
+          api('/api/stats'),
+          api('/api/monitors'),
+          api('/api/diffs' + (state.severityFilter ? '?severity=' + state.severityFilter : '')),
+          api('/api/prices'),
+          api('/api/webhooks'),
+          api('/api/deliveries'),
+          api('/api/digest')
+        ]);
+        state.license = statsRes.license;
+        state.monitors = monRes.monitors;
+        state.diffs = diffRes.diffs;
+        state.prices = priceRes.prices;
+        state.webhooks = whRes.webhooks;
+        state.deliveries = delRes.deliveries;
+        state.digest = digRes;
+
+        renderStats(statsRes.stats, statsRes.license);
+        renderMonitors();
+        renderDiffs();
+        renderPrices();
+        renderWebhooks();
+        renderDigest();
+        renderBilling();
+      } catch (e) {
+        toast('Refresh failed: ' + e.message, true);
+      }
+    }
+
+    function renderStats(s, lic) {
+      document.getElementById('kpi-active').textContent = `${s.active_monitors} / ${s.total_monitors}`;
+      document.getElementById('kpi-high').textContent = s.high_diffs;
+      document.getElementById('kpi-med').textContent = s.medium_diffs;
+      document.getElementById('kpi-snaps').textContent = s.total_snapshots;
+      document.getElementById('nav-mon-count').textContent = s.total_monitors;
+      document.getElementById('nav-diff-count').textContent = s.high_diffs;
+      document.getElementById('sidebar-plan').textContent = `${lic.plan_details.name.toUpperCase()} PLAN ($${lic.plan_details.price_monthly}/mo)`;
+      document.getElementById('sidebar-quota').textContent = `${s.total_monitors} / ${lic.plan_details.max_monitors} monitors used`;
+    }
+
+    function renderMonitors() {
+      const tb = document.getElementById('monitors-tbody');
+      if (!state.monitors.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="empty">No monitors yet. Add a competitor pricing or changelog URL above.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.monitors.map(m => {
+        const prices = (m.latest_prices || []).slice(0, 3).map(p => `<span class="badge ok">${esc(p.raw)}</span>`).join(' ');
+        const statusBadge = m.paused
+          ? '<span class="badge muted">PAUSED</span>'
+          : (m.last_error ? `<span class="badge HIGH" title="${esc(m.last_error)}">ERROR</span>` : `<span class="badge ok">${m.last_status_code || 'READY'}</span>`);
+        return `<tr>
+          <td>
+            <strong>${esc(m.competitor_name)}</strong> — ${esc(m.label)}<br/>
+            <a href="${esc(m.url)}" target="_blank" rel="noopener" style="font-size:12px;">${esc(m.url)}</a>
+          </td>
+          <td><span class="badge tag">${esc(m.tag)}</span></td>
+          <td>${esc(m.interval_name)} ${statusBadge}</td>
+          <td>${prices || '<span style="color:var(--muted);font-size:12px;">—</span>'}</td>
+          <td style="font-size:12px;color:var(--muted);">${esc(m.last_checked_at || 'Never')}<br/>${m.snapshot_count} snaps · ${m.diff_count} diffs</td>
+          <td>
+            <div class="actions">
+              <button class="btn sm" onclick="checkNow(${m.id})">Check Now</button>
+              <button class="btn secondary sm" onclick="togglePause(${m.id}, ${!m.paused})">${m.paused ? 'Resume' : 'Pause'}</button>
+              <button class="btn danger sm" onclick="deleteMonitor(${m.id})">Delete</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderUnified(text) {
+      return text.split('\n').map(line => {
+        if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="u-add">${esc(line)}</span>`;
+        if (line.startsWith('-') && !line.startsWith('---')) return `<span class="u-del">${esc(line)}</span>`;
+        if (line.startsWith('@@')) return `<span class="u-hunk">${esc(line)}</span>`;
+        return `<span>${esc(line)}\n</span>`;
+      }).join('');
+    }
+
+    function renderSideBySide(rows) {
+      if (!rows || !rows.length) return '<div class="empty">No side-by-side rows.</div>';
+      const body = rows.map(r => {
+        if (r.type === 'skip') return `<tr><td colspan="4" class="sbs-skip">${esc(r.old)}</td></tr>`;
+        const oldCls = (r.type === 'delete' || r.type === 'replace') && r.old ? 'sbs-del' : '';
+        const newCls = (r.type === 'insert' || r.type === 'replace') && r.new ? 'sbs-add' : '';
+        return `<tr>
+          <td class="sbs-num">${r.old_num ?? ''}</td>
+          <td class="${oldCls}" style="width:48%;">${esc(r.old)}</td>
+          <td class="sbs-num">${r.new_num ?? ''}</td>
+          <td class="${newCls}" style="width:48%;">${esc(r.new)}</td>
+        </tr>`;
+      }).join('');
+      return `<div class="table-wrap"><table class="sbs-table"><tbody>${body}</tbody></table></div>`;
+    }
+
+    function renderDiffs() {
+      const el = document.getElementById('diffs-container');
+      if (!state.diffs.length) {
+        el.innerHTML = '<div class="empty">No diffs match this filter yet. Click "Check Now" on a monitor after content changes.</div>';
+        return;
+      }
+      el.innerHTML = state.diffs.map(d => {
+        const bullets = (d.summary_bullets || []).map(b => `<li>${esc(b)}</li>`).join('');
+        const ai = d.ai_summary ? `<div class="ai-brief"><strong>AI Executive Brief:</strong> ${esc(d.ai_summary)}</div>` : '';
+        const diffView = state.diffMode === 'sbs'
+          ? renderSideBySide(d.side_by_side)
+          : `<pre class="unified">${renderUnified(d.unified_diff)}</pre>`;
+        return `<div class="diff-card" id="diff-${d.id}">
+          <div class="diff-meta">
+            <div>
+              <span class="badge ${esc(d.severity)}">${esc(d.severity)}</span>
+              <strong style="margin-left:8px;">${esc(d.competitor_name)} — ${esc(d.monitor_label)}</strong>
+              <span style="color:var(--muted);font-size:12px;margin-left:8px;">+${d.added_lines} / -${d.removed_lines} lines</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">${esc(d.created_at)} · <a href="${esc(d.monitor_url)}" target="_blank">Source ↗</a></div>
+          </div>
+          ${ai}
+          <ul class="bullets">${bullets}</ul>
+          ${diffView}
+        </div>`;
+      }).join('');
+    }
+
+    function renderPrices() {
+      const tb = document.getElementById('prices-tbody');
+      if (!state.prices.length) {
+        tb.innerHTML = '<tr><td colspan="4" class="empty">No snapshots captured yet.</td></tr>';
+        return;
+      }
+      tb.innerHTML = state.prices.map(row => {
+        const tiers = (row.tiers || []).map(t => `<span class="badge tag">${esc(t)}</span>`).join(' ') || '—';
+        const prices = (row.prices || []).map(p => `<span class="badge ok">${esc(p.tier)}: ${esc(p.raw)}</span>`).join(' ') || '<span style="color:var(--muted);">No prices detected</span>';
+        return `<tr>
+          <td style="font-size:12px;color:var(--muted);">${esc(row.fetched_at)}</td>
+          <td><strong>${esc(row.competitor_name)}</strong><br/><span style="font-size:12px;color:var(--muted);">${esc(row.monitor_label)}</span></td>
+          <td>${tiers}</td>
+          <td>${prices}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderWebhooks() {
+      const tb = document.getElementById('webhooks-tbody');
+      if (!state.webhooks.length) {
+        tb.innerHTML = '<tr><td colspan="5" class="empty">No webhooks configured yet.</td></tr>';
+      } else {
+        tb.innerHTML = state.webhooks.map(w => `<tr>
+          <td><strong>${esc(w.name)}</strong></td>
+          <td><span class="badge tag">${esc(w.channel.toUpperCase())}</span></td>
+          <td><span class="badge ${esc(w.min_severity)}">${esc(w.min_severity)}+</span></td>
+          <td style="font-family:var(--mono);font-size:12px;color:var(--muted);">${esc(w.url.slice(0, 55))}${w.url.length > 55 ? '...' : ''}</td>
+          <td><button class="btn danger sm" onclick="deleteWebhook(${w.id})">Delete</button></td>
+        </tr>`).join('');
+      }
+
+      const db = document.getElementById('deliveries-tbody');
+      if (!state.deliveries.length) {
+        db.innerHTML = '<tr><td colspan="5" class="empty">No alert deliveries recorded yet.</td></tr>';
+      } else {
+        db.innerHTML = state.deliveries.map(d => `<tr>
+          <td style="font-size:12px;color:var(--muted);">${esc(d.sent_at)}</td>
+          <td>${esc(d.channel)}</td>
+          <td>#${d.diff_id ?? '—'}</td>
+          <td><span class="badge ${d.status === 'delivered' ? 'ok' : 'HIGH'}">${esc(d.status)}</span></td>
+          <td style="font-size:12px;color:var(--muted);">${d.http_status ? 'HTTP ' + d.http_status : esc(d.error_message || '')}</td>
+        </tr>`).join('');
+      }
+    }
+
+    function renderDigest() {
+      document.getElementById('digest-md').textContent = state.digest ? state.digest.markdown : 'No digest available.';
+    }
+
+    function renderBilling() {
+      const lic = state.license;
+      if (!lic) return;
+      document.getElementById('license-status-line').textContent =
+        `Active Plan: ${lic.plan_details.name} ($${lic.plan_details.price_monthly}/mo) · Status: ${lic.status}` +
+        (lic.license_key_masked ? ` · Key: ${lic.license_key_masked}` : '');
+
+      const grid = document.getElementById('pricing-grid');
+      const order = ['free', 'starter', 'growth'];
+      grid.innerHTML = order.map(pid => {
+        const p = lic.plans[pid];
+        const isCurrent = lic.plan === pid;
+        const feats = p.features.map(f => `<li>${esc(f)}</li>`).join('');
+        const cta = isCurrent
+          ? `<button class="btn secondary" disabled>Current Plan</button>`
+          : (p.polar_checkout_url ? `<a class="btn" style="text-align:center;" href="${esc(p.polar_checkout_url)}" target="_blank">Subscribe via Polar.sh</a>` : '');
+        return `<div class="price-card ${pid === 'starter' ? 'featured' : ''}">
+          <div>
+            <h4>${esc(p.name)}</h4>
+            <div class="price-amount">$${p.price_monthly}<span>/mo</span></div>
+            <ul>${feats}</ul>
+          </div>
+          ${cta}
+        </div>`;
+      }).join('');
+    }
+
+    async function createMonitor(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await api('/api/monitors', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+        e.target.reset();
+        toast('Monitor added! Click "Check Now" to capture baseline.');
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function checkNow(id) {
+      toast('Checking page...');
+      try {
+        const res = await api(`/api/monitors/${id}/check`, { method: 'POST' });
+        if (res.status === 'changed') toast(`Change detected! Severity: ${res.diff.severity}`);
+        else if (res.status === 'baseline_captured') toast('Baseline snapshot captured!');
+        else if (res.status === 'error') toast('Check error: ' + res.error, true);
+        else toast(`No changes (${res.status}).`);
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function togglePause(id, paused) {
+      try {
+        await api(`/api/monitors/${id}`, { method: 'PATCH', body: JSON.stringify({ paused }) });
+        toast(paused ? 'Monitor paused.' : 'Monitor resumed.');
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function deleteMonitor(id) {
+      if (!confirm('Delete this monitor and all its snapshots/diffs?')) return;
+      try {
+        await api(`/api/monitors/${id}`, { method: 'DELETE' });
+        toast('Monitor deleted.');
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function filterDiffs(sev, btn) {
+      state.severityFilter = sev;
+      document.querySelectorAll('#severity-pills .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      refreshAll();
+    }
+
+    function setDiffMode(mode) {
+      state.diffMode = mode;
+      document.getElementById('mode-sbs').classList.toggle('active', mode === 'sbs');
+      document.getElementById('mode-uni').classList.toggle('active', mode === 'unified');
+      renderDiffs();
+    }
+
+    function toggleTelegramField(ch) {
+      document.getElementById('tg-chat-wrap').style.display = ch === 'telegram' ? 'flex' : 'none';
+    }
+
+    async function createWebhook(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        await api('/api/webhooks', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+        e.target.reset();
+        toast('Alert webhook added!');
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function deleteWebhook(id) {
+      try {
+        await api(`/api/webhooks/${id}`, { method: 'DELETE' });
+        toast('Webhook removed.');
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    async function activateLicense(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const lic = await api('/api/license/activate', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+        e.target.reset();
+        toast(`Activated ${lic.plan_details.name} plan!`);
+        refreshAll();
+      } catch (err) { toast(err.message, true); }
+    }
+
+    function copyDigest() {
+      if (!state.digest) return;
+      navigator.clipboard.writeText(state.digest.markdown).then(() => toast('Markdown digest copied!'));
+    }
+
+    function downloadDigest() {
+      if (!state.digest) return;
+      const blob = new Blob([state.digest.markdown], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'competepulse-executive-digest.md';
+      a.click();
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
