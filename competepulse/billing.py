@@ -1,4 +1,4 @@
-"""Polar.sh license-key gating & B2B SaaS plan quotas ($49 Starter / $149 Growth)."""
+"""Polar.sh license-key gating & B2B SaaS plan quotas ($19 Starter / $49 Growth)."""
 
 from __future__ import annotations
 
@@ -30,12 +30,15 @@ PLANS: dict[str, dict[str, Any]] = {
     "starter": {
         "id": "starter",
         "name": "Starter",
-        "price_monthly": 49,
+        "price_monthly": 19,
         "max_monitors": 25,
         "allow_hourly": True,
         "allow_webhooks": True,
         "allow_ai_summary": False,
-        "polar_checkout_url": os.environ.get("POLAR_STARTER_CHECKOUT_URL", "https://polar.sh/competepulse/starter"),
+        "polar_checkout_url": os.environ.get(
+            "POLAR_STARTER_CHECKOUT_URL",
+            "https://buy.polar.sh/polar_cl_KPnlkf29LNkjdwiPMBpOlVFalPXIdjrtHc71Q0Tsl1q",
+        ),
         "features": [
             "Up to 25 watched URLs",
             "Hourly & daily checks",
@@ -46,12 +49,15 @@ PLANS: dict[str, dict[str, Any]] = {
     "growth": {
         "id": "growth",
         "name": "Growth",
-        "price_monthly": 149,
+        "price_monthly": 49,
         "max_monitors": 500,
         "allow_hourly": True,
         "allow_webhooks": True,
         "allow_ai_summary": True,
-        "polar_checkout_url": os.environ.get("POLAR_GROWTH_CHECKOUT_URL", "https://polar.sh/competepulse/growth"),
+        "polar_checkout_url": os.environ.get(
+            "POLAR_GROWTH_CHECKOUT_URL",
+            "https://buy.polar.sh/polar_cl_NfXFxOncYm1FKonUopUzVF7SqQxkJIsSMFOYV2pJINn",
+        ),
         "features": [
             "Unlimited (up to 500) watched URLs",
             "Hourly & daily checks + instant alerts",
@@ -108,7 +114,7 @@ def validate_and_activate_license(db: Database, license_key: str) -> dict[str, A
             if data.get("status") != "granted":
                 raise ValueError(f"Polar.sh license key status is '{data.get('status')}'")
             benefit_desc = str(data.get("benefit", {}).get("description", "")).lower()
-            plan_id = "growth" if "growth" in benefit_desc or "149" in benefit_desc else "starter"
+            plan_id = "growth" if "growth" in benefit_desc or "49" in benefit_desc else "starter"
             status = "polar_verified"
             info("billing", f"Validated Polar.sh license key -> plan={plan_id}")
         except ValueError:
@@ -146,11 +152,11 @@ def check_monitor_quota(db: Database, interval_name: str = "daily") -> None:
     if current_count >= plan["max_monitors"]:
         raise PermissionError(
             f"{plan['name']} plan limit reached ({plan['max_monitors']} monitors). "
-            f"Activate a Starter ($49/mo) or Growth ($149/mo) Polar.sh license key to add more."
+            f"Activate a Starter ($19/mo) or Growth ($49/mo) Polar.sh license key to add more."
         )
 
     if interval_name == "hourly" and not plan["allow_hourly"]:
         raise PermissionError(
-            "Hourly checks require Starter ($49/mo) or Growth ($149/mo). "
+            "Hourly checks require Starter ($19/mo) or Growth ($49/mo). "
             "Use 'daily' on the Free plan or activate a Polar.sh license key."
         )

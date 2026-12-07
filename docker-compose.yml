@@ -12,8 +12,8 @@ services:
       COMPETEPULSE_POLL_SECONDS: "${COMPETEPULSE_POLL_SECONDS:-30}"
       COMPETEPULSE_BASE_URL: "${COMPETEPULSE_BASE_URL:-http://localhost:8090}"
       POLAR_ORGANIZATION_ID: "${POLAR_ORGANIZATION_ID:-}"
-      POLAR_STARTER_CHECKOUT_URL: "${POLAR_STARTER_CHECKOUT_URL:-https://polar.sh/competepulse/starter}"
-      POLAR_GROWTH_CHECKOUT_URL: "${POLAR_GROWTH_CHECKOUT_URL:-https://polar.sh/competepulse/growth}"
+      POLAR_STARTER_CHECKOUT_URL: "${POLAR_STARTER_CHECKOUT_URL:-https://buy.polar.sh/polar_cl_KPnlkf29LNkjdwiPMBpOlVFalPXIdjrtHc71Q0Tsl1q}"
+      POLAR_GROWTH_CHECKOUT_URL: "${POLAR_GROWTH_CHECKOUT_URL:-https://buy.polar.sh/polar_cl_NfXFxOncYm1FKonUopUzVF7SqQxkJIsSMFOYV2pJINn}"
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
     volumes:

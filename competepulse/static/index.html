@@ -557,7 +557,47 @@
         <p id="license-status-line" style="margin-top:10px; font-size:13px; color:var(--muted);"></p>
       </div>
 
-      <div class="pricing-grid" id="pricing-grid"></div>
+      <div class="pricing-grid" id="pricing-grid">
+        <div class="price-card">
+          <div>
+            <h4>Free</h4>
+            <div class="price-amount">$0<span>/mo</span></div>
+            <ul>
+              <li>Up to 3 watched URLs</li>
+              <li>Daily automated checks</li>
+              <li>Unified &amp; side-by-side diffs</li>
+              <li>Price-point extraction</li>
+            </ul>
+          </div>
+          <button class="btn secondary" disabled>Current Plan</button>
+        </div>
+        <div class="price-card featured">
+          <div>
+            <h4>Starter</h4>
+            <div class="price-amount">$19<span>/mo</span></div>
+            <ul>
+              <li>Up to 25 watched URLs</li>
+              <li>Hourly &amp; daily checks</li>
+              <li>Slack, Discord, Telegram &amp; JSON webhooks</li>
+              <li>Weekly Markdown/JSON Executive Digest</li>
+            </ul>
+          </div>
+          <a class="btn" style="text-align:center;" href="https://buy.polar.sh/polar_cl_KPnlkf29LNkjdwiPMBpOlVFalPXIdjrtHc71Q0Tsl1q" target="_blank" rel="noopener noreferrer">Upgrade to Starter ($19/mo)</a>
+        </div>
+        <div class="price-card">
+          <div>
+            <h4>Growth</h4>
+            <div class="price-amount">$49<span>/mo</span></div>
+            <ul>
+              <li>Unlimited (up to 500) watched URLs</li>
+              <li>Hourly &amp; daily checks + instant alerts</li>
+              <li>AI Executive Summaries (OpenAI / Gemini)</li>
+              <li>Priority support &amp; team webhooks</li>
+            </ul>
+          </div>
+          <a class="btn" style="text-align:center;" href="https://buy.polar.sh/polar_cl_NfXFxOncYm1FKonUopUzVF7SqQxkJIsSMFOYV2pJINn" target="_blank" rel="noopener noreferrer">Upgrade to Growth ($49/mo)</a>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -802,15 +842,20 @@
         `Active Plan: ${lic.plan_details.name} ($${lic.plan_details.price_monthly}/mo) · Status: ${lic.status}` +
         (lic.license_key_masked ? ` · Key: ${lic.license_key_masked}` : '');
 
+      const POLAR_CHECKOUT_URLS = {
+        starter: 'https://buy.polar.sh/polar_cl_KPnlkf29LNkjdwiPMBpOlVFalPXIdjrtHc71Q0Tsl1q',
+        growth: 'https://buy.polar.sh/polar_cl_NfXFxOncYm1FKonUopUzVF7SqQxkJIsSMFOYV2pJINn'
+      };
       const grid = document.getElementById('pricing-grid');
       const order = ['free', 'starter', 'growth'];
       grid.innerHTML = order.map(pid => {
         const p = lic.plans[pid];
         const isCurrent = lic.plan === pid;
         const feats = p.features.map(f => `<li>${esc(f)}</li>`).join('');
+        const checkoutUrl = p.polar_checkout_url || POLAR_CHECKOUT_URLS[pid] || '';
         const cta = isCurrent
           ? `<button class="btn secondary" disabled>Current Plan</button>`
-          : (p.polar_checkout_url ? `<a class="btn" style="text-align:center;" href="${esc(p.polar_checkout_url)}" target="_blank">Subscribe via Polar.sh</a>` : '');
+          : (checkoutUrl ? `<a class="btn" style="text-align:center;" href="${esc(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Upgrade to ${esc(p.name)} ($${p.price_monthly}/mo)</a>` : '');
         return `<div class="price-card ${pid === 'starter' ? 'featured' : ''}">
           <div>
             <h4>${esc(p.name)}</h4>

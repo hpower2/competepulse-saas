@@ -39,12 +39,20 @@ class TestBillingAndQuotas(unittest.TestCase):
 
         lic = validate_and_activate_license(self.db, "CP-STARTER-9988AA")
         self.assertEqual(lic["plan"], "starter")
-        self.assertEqual(lic["plan_details"]["price_monthly"], 49)
+        self.assertEqual(lic["plan_details"]["price_monthly"], 19)
+        self.assertEqual(
+            lic["plans"]["starter"]["polar_checkout_url"],
+            "https://buy.polar.sh/polar_cl_KPnlkf29LNkjdwiPMBpOlVFalPXIdjrtHc71Q0Tsl1q",
+        )
         check_monitor_quota(self.db, interval_name="hourly")
 
         lic_g = validate_and_activate_license(self.db, "CP-GROWTH-XYZ123")
         self.assertEqual(lic_g["plan"], "growth")
-        self.assertEqual(lic_g["plan_details"]["price_monthly"], 149)
+        self.assertEqual(lic_g["plan_details"]["price_monthly"], 49)
+        self.assertEqual(
+            lic_g["plans"]["growth"]["polar_checkout_url"],
+            "https://buy.polar.sh/polar_cl_NfXFxOncYm1FKonUopUzVF7SqQxkJIsSMFOYV2pJINn",
+        )
         self.assertTrue(lic_g["plan_details"]["allow_ai_summary"])
 
 

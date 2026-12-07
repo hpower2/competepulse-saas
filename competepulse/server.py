@@ -268,7 +268,7 @@ class CompetePulseRequestHandler(BaseHTTPRequestHandler):
                 if body.get("interval_name") == "hourly":
                     lic = get_active_license(self.server.db)
                     if not lic["plan_details"]["allow_hourly"]:
-                        raise PermissionError("Hourly checks require Starter ($49/mo) or Growth ($149/mo).")
+                        raise PermissionError("Hourly checks require Starter ($19/mo) or Growth ($49/mo).")
                 updated = self.server.db.update_monitor(mon_id, body)
                 if not updated:
                     self._send_json({"error": "Monitor not found"}, HTTPStatus.NOT_FOUND)

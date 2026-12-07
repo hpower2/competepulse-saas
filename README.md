@@ -1,6 +1,6 @@
 # CompetePulse — B2B Competitor Pricing & Changelog Intelligence SaaS
 
-**CompetePulse** is a self-hostable, zero-bloat B2B SaaS (`$49–$149/mo`) that continuously watches competitor pricing pages, changelogs, feature matrices, and legal terms — alerting your team the moment a rival raises prices, reshuffles tiers, or ships a new capability.
+**CompetePulse** is a self-hostable, zero-bloat B2B SaaS (`$19–$49/mo`) that continuously watches competitor pricing pages, changelogs, feature matrices, and legal terms — alerting your team the moment a rival raises prices, reshuffles tiers, or ships a new capability.
 
 ---
 
@@ -27,7 +27,7 @@
 
 4. **Polished Dark-Mode SaaS Dashboard & Polar.sh License Gating (`static/index.html`, `billing.py`)**
    - Zero-dependency dark-mode dashboard served at `/`.
-   - Manage monitors, inspect side-by-side & unified diffs, filter by severity, audit price-point history, configure webhooks, export digests, and activate **Polar.sh** license keys (`Free $0` / `Starter $49/mo` / `Growth $149/mo`).
+   - Manage monitors, inspect side-by-side & unified diffs, filter by severity, audit price-point history, configure webhooks, export digests, and activate **Polar.sh** license keys (`Free $0` / `Starter $19/mo` / `Growth $49/mo`).
 
 ---
 
